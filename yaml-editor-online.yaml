@@ -1,0 +1,106 @@
+info:
+  title: Theater Showtimes
+  summary: Movies currently showing
+  version: "1.0.0"
+  description: API for listing, creating, and deleting movie showtimes.
+  termsofservice: https://wanwengterms.com/
+  contact:
+    name: wan support
+    url: blank
+    email: wanweng@gmail.com
+
+servers:
+  - url: https://MovieTheterApi.com
+    description: Production server
+
+paths:
+  /showtimes:
+    get:
+      summary: List showtimes
+      description: Retrieve a list of showtimes, optionally filtered by movieId.
+      parameters:
+        - name: movieId
+          in: query
+          description: Filter by specific movie ID.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: An array of showtime objects.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Showtime'
+        '400':
+          description: Invalid request parameters.
+
+    post:
+      summary: Create a showtime
+      description: Add a new showtime for a movie in a theater.
+      requestBody:
+        description: The showtime to create.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShowtimeCreate'
+      responses:
+        '201':
+          description: Showtime created successfully.
+        '400':
+          description: Invalid input data.
+
+  /showtimes/{showtimeId}:
+    delete:
+      summary: Delete a showtime
+      description: Remove a showtime by its ID.
+      parameters:
+        - name: showtimeId
+          in: path
+          required: true
+          description: ID of the showtime to delete.
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Showtime deleted successfully (no content).
+        '404':
+          description: Showtime not found.
+
+components:
+  schemas:
+    Showtime:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "st123"
+        movieId:
+          type: string
+          example: "mv456"
+        theaterId:
+          type: string
+          example: "th789"
+        startTime:
+          type: string
+          format: date-time
+          example: "2025-10-30T19:30:00Z"
+
+    ShowtimeCreate:
+      type: object
+      required:
+        - movieId
+        - theaterId
+        - startTime
+      properties:
+        movieId:
+          type: string
+        theaterId:
+          type: string
+        startTime:
+          type: string
+          format: date-time
+          description: Start time of the showtime in ISO 8601 format.
+
